@@ -1,33 +1,33 @@
+import { Cinzel, Lato } from "next/font/google";
 import "./globals.css";
-import Navbar from "../components/Navbar";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import Providers from "./providers";
+
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  variable: "--font-cinzel",
+});
+
+const lato = Lato({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-lato",
+});
+
+export const metadata = {
+  title: "ECHO | Stories of Mangaluru",
+  description: "Discover the history, culture and coast of Mangaluru.",
+};
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body className="bg-[#F7F3EA] text-[#292C29]">
+    <html lang="en" className={`${cinzel.variable} ${lato.variable}`}>
+      <body className="flex min-h-screen flex-col font-sans text-ink">
         <Providers>
-        <Navbar />
-
-        {children}
-
-        <footer className="bg-[#183B4E] text-[#F7F3EA] mt-20">
-          <div className="max-w-7xl mx-auto px-6 py-10 text-center">
-
-            <h2 className="font-serif text-2xl font-bold">
-              ECHO
-            </h2>
-
-            <p className="text-sm text-[#D9BE91] mt-2">
-              Discover the stories behind every place.
-            </p>
-
-            <p className="text-xs text-gray-300 mt-6">
-              © 2026 ECHO. All rights reserved.
-            </p>
-
-          </div>
-        </footer>
+          <Navbar />
+          <div className="flex-1">{children}</div>
+          <Footer />
         </Providers>
       </body>
     </html>

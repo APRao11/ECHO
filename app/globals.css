@@ -1,6 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Lato:wght@400;500;600;700&display=swap');
-
 @import "tailwindcss";
+
+/* ECHO theme: our original colours as Tailwind classes */
+@theme {
+  --color-navy: #183B4E;
+  --color-sea: #244C50;
+  --color-teal: #477D78;
+  --color-sand: #D9BE91;
+  --color-terracotta: #A6533C;
+  --color-terracotta-dark: #8A4330;
+  --color-cream: #F7F3EA;
+  --color-ink: #292C29;
+}
+
+/* Connect the fonts from layout.js to Tailwind's font-serif and font-sans */
+@theme inline {
+  --font-serif: var(--font-cinzel), Georgia, serif;
+  --font-sans: var(--font-lato), Arial, sans-serif;
+}
 
 * {
   box-sizing: border-box;
@@ -12,17 +28,18 @@ html {
 
 body {
   margin: 0;
-  background-color: #F7F3EA;
-  color: #292C29;
-  font-family: 'Lato', sans-serif;
+  background-color: var(--color-cream);
+  background-image: url("/images/BG.png");
+    background-size: 560px;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
 }
 
 h1,
 h2,
 h3,
-h4,
-.font-serif {
-  font-family: 'Cinzel', serif;
+h4 {
+  font-family: var(--font-serif);
 }
 
 a {
@@ -34,6 +51,6 @@ button {
 }
 
 ::selection {
-  background-color: #477D78;
+  background-color: var(--color-teal);
   color: white;
 }

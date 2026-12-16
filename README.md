@@ -62,11 +62,6 @@ Mark a place as **Visited** and get a **stamp** in your passport.
 - A **progress bar** shows how far you've got (for example, *5 of 12 places visited*)
 - **Badges** unlock as you visit more places
 
-### Works on every screen
-Designed **mobile-first**: it works on a phone and grows into a wider layout on a laptop. The navbar turns into a menu button on small screens.
-
-### Look and feel
-Inspired by the coast: deep sea blues, sand and terracotta, a light coastal line-art background, and **Cinzel** headings with **Lato** body text.
 
 ---
 
@@ -142,8 +137,7 @@ Then open **http://localhost:3000** in your browser.
 |---|---|
 | `npm run dev` | Runs the site while you work on it |
 | `npm run lint` | Checks the code for mistakes |
-| `npm run build` | Builds the final version |
-| `npm start` | Runs the final version (after `build`) |
+
 
 ---
 

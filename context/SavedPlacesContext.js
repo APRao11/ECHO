@@ -18,7 +18,10 @@ export function SavedPlacesProvider({ children }) {
     try {
       const storedPlaces = localStorage.getItem("echo-saved-places");
 
-      if (storedPlaces) {
+            if (storedPlaces) {
+        // localStorage only exists in the browser, so we must read it here.
+        // A2 replaces this with useReducer.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setSavedPlaces(JSON.parse(storedPlaces));
       }
     } catch (error) {

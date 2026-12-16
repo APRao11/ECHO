@@ -40,7 +40,7 @@ export default function Home() {
         </h2>
 
         <p className="mt-3 text-center text-[#292C29]">
-          Start exploring some of Mangaluru's interesting places.
+          Start exploring some of Mangaluru&apos;s interesting places.
         </p>
 
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

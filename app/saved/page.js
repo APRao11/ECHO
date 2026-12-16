@@ -9,7 +9,8 @@ export default function SavedPage() {
   const { savedPlaces } = useSavedPlaces();
 
   return (
-    <main className="min-h-screen bg-[#F7F3EA] px-6 py-10">
+    
+          <main className="min-h-screen px-6 py-10">
       <div className="max-w-6xl mx-auto">
 
         <h1 className="text-3xl font-bold text-[#183B4E] mb-3">

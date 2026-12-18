@@ -11,6 +11,7 @@ const links = [
   { href: "/explore", label: "Explore" },
   { href: "/passport", label: "Passport" },
   { href: "/saved", label: "Saved Places" },
+  { href: "/chat", label: "Chat" },
 ];
 
 export default function Navbar() {

@@ -1,4 +1,3 @@
-
 export const places = [
   {
     id: 1,
@@ -108,6 +107,7 @@ export const places = [
   {
     id: 8,
     name: "Kudroli Gokarnath Temple",
+    wikiTitle: "Gokarnanatheshwara Temple",
     location: "Kudroli, Mangaluru",
     category: "Culture & Local Life",
     description:
@@ -123,6 +123,7 @@ export const places = [
   {
     id: 9,
     name: "Ullal Beach",
+    wikiTitle: "Ullal",
     location: "Ullal, Mangaluru",
     category: "Nature & Coastal",
     description:
@@ -138,6 +139,7 @@ export const places = [
   {
     id: 10,
     name: "Rosario Cathedral",
+    wikiTitle: "Rosario Cathedral, Mangalore",
     location: "Hampankatta, Mangaluru",
     category: "Heritage & History",
     description:

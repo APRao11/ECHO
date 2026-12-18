@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 
 const links = [
   { href: "/", label: "Home" },
@@ -13,6 +15,17 @@ const links = [
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const { user, loading, logOut } = useAuth();
+  const router = useRouter();
+
+  // Show the name if we have one, otherwise the email.
+  const displayName = user ? user.displayName || user.email : "";
+
+  async function handleLogout() {
+    setIsOpen(false);
+    await logOut();
+    router.push("/");
+  }
 
   return (
     <header className="border-b border-sand/40 bg-sea">
@@ -45,6 +58,30 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
+
+          {/* Login / Logout (nothing while Firebase is still checking) */}
+          {!loading && user && (
+            <>
+              <span className="max-w-[140px] truncate text-[11px] text-sand" title={displayName}>
+                Hi, {displayName}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-md border border-sand/60 px-3 py-1.5 text-[11px] uppercase tracking-[2px] text-cream hover:bg-sand hover:text-ink"
+              >
+                Logout
+              </button>
+            </>
+          )}
+          {!loading && !user && (
+            <Link
+              href="/login"
+              className="rounded-md border border-sand/60 px-3 py-1.5 text-[11px] uppercase tracking-[2px] text-cream hover:bg-sand hover:text-ink"
+            >
+              Login
+            </Link>
+          )}
         </div>
 
         {/* Menu button (only on phones) */}
@@ -72,6 +109,28 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
+
+          {!loading && user && (
+            <>
+              <p className="truncate pt-3 text-[11px] text-sand">Hi, {displayName}</p>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="block w-full py-3 text-left text-[11px] uppercase tracking-[2px] text-cream hover:text-sand"
+              >
+                Logout
+              </button>
+            </>
+          )}
+          {!loading && !user && (
+            <Link
+              href="/login"
+              onClick={() => setIsOpen(false)}
+              className="block py-3 text-[11px] uppercase tracking-[2px] text-cream hover:text-sand"
+            >
+              Login
+            </Link>
+          )}
         </div>
       )}
     </header>

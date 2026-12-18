@@ -6,6 +6,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import SaveButton from "@/components/SaveButton";
 import VisitedButton from "@/components/VisitedButton";
+import PlaceWiki from "@/components/PlaceWiki";
 
 // Tells Next.js all the place ids, so it can build these pages in advance.
 export function generateStaticParams() {
@@ -107,6 +108,9 @@ async function PlaceDetails({ params }) {
         <p className="font-serif font-bold text-navy">Did you know?</p>
         <p className="mt-2 text-sm">{place.didYouKnow}</p>
       </section>
+
+      {/* Wikipedia summary (Public REST API) */}
+      <PlaceWiki key={place.id} title={place.wikiTitle || place.name} />
 
       {/* Map */}
       <section className="mt-8">

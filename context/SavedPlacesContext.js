@@ -1,25 +1,22 @@
 "use client";
 
 import { createContext, useContext, useEffect, useReducer } from "react";
+import { ref, onValue, set, update, remove } from "firebase/database";
+import { db } from "@/lib/firebase";
+import { useAuth } from "@/context/AuthContext";
 import { places } from "@/data/places";
 
 const SavedPlacesContext = createContext();
 
 // The starting state: nothing saved, nothing visited yet.
-// isLoaded tells us if we have finished reading localStorage.
+// saved   = { placeId: { note, savedAt } }
+// visited = { placeId: true }
+// isLoaded tells us if Firebase has sent the data yet.
 const initialState = {
-  savedIds: [],
-  visitedIds: [],
+  saved: {},
+  visited: {},
   isLoaded: false,
 };
-
-// Adds the id if it is missing, removes it if it is already there.
-function toggleId(list, id) {
-  if (list.includes(id)) {
-    return list.filter((item) => item !== id);
-  }
-  return [...list, id];
-}
 
 // The reducer: it gets the old state and an action,
 // and returns the NEW state. It never changes the old state directly.
@@ -27,90 +24,137 @@ function placesReducer(state, action) {
   switch (action.type) {
     case "LOAD":
       return {
-        savedIds: action.savedIds,
-        visitedIds: action.visitedIds,
+        saved: action.saved,
+        visited: action.visited,
         isLoaded: true,
       };
 
-    case "TOGGLE_SAVED":
-      return { ...state, savedIds: toggleId(state.savedIds, action.id) };
-
-    case "TOGGLE_VISITED":
-      return { ...state, visitedIds: toggleId(state.visitedIds, action.id) };
+    case "CLEAR":
+      return { saved: {}, visited: {}, isLoaded: true };
 
     default:
       return state;
   }
 }
 
-// Reads a list of ids from localStorage. Returns [] if nothing is there.
-function readIds(key) {
-  try {
-    const stored = localStorage.getItem(key);
-    return stored ? JSON.parse(stored) : [];
-  } catch (error) {
-    console.error("Could not read " + key, error);
-    return [];
-  }
-}
-
 export function SavedPlacesProvider({ children }) {
   const [state, dispatch] = useReducer(placesReducer, initialState);
+  const { user } = useAuth();
 
-  // 1. When the page opens in the browser, load the saved lists.
+  // READ: listen to users/<uid> in the Realtime Database.
+  // onValue runs once now, and again every time the data changes,
+  // so the page always shows the latest data.
   useEffect(() => {
-    dispatch({
-      type: "LOAD",
-      savedIds: readIds("echo-saved-ids"),
-      visitedIds: readIds("echo-visited-ids"),
-    });
-  }, []);
-
-  // 2. Whenever the lists change, save them again.
-  useEffect(() => {
-    if (state.isLoaded) {
-      localStorage.setItem("echo-saved-ids", JSON.stringify(state.savedIds));
-      localStorage.setItem("echo-visited-ids", JSON.stringify(state.visitedIds));
+    // Logged out: show nothing.
+    if (!user) {
+      dispatch({ type: "CLEAR" });
+      return;
     }
-  }, [state]);
+
+    const userRef = ref(db, `users/${user.uid}`);
+
+    const stopListening = onValue(
+      userRef,
+      (snapshot) => {
+        const data = snapshot.val() || {};
+        dispatch({
+          type: "LOAD",
+          saved: data.saved || {},
+          visited: data.visited || {},
+        });
+      },
+      (error) => {
+        console.error("Could not read your data", error);
+        dispatch({ type: "CLEAR" });
+      }
+    );
+
+    // When the user changes (logout) or the page closes, stop listening.
+    return stopListening;
+  }, [user]);
+
+  // Short helper: the path of one place inside this user's data.
+  function placeRef(folder, placeId) {
+    return ref(db, `users/${user.uid}/${folder}/${placeId}`);
+  }
 
   // ----- Saved places -----
-  const savedPlaces = places.filter((place) => state.savedIds.includes(place.id));
-
-  function addSavedPlace(place) {
-    if (!state.savedIds.includes(place.id)) {
-      dispatch({ type: "TOGGLE_SAVED", id: place.id });
-    }
-  }
-
-  function removeSavedPlace(placeId) {
-    if (state.savedIds.includes(placeId)) {
-      dispatch({ type: "TOGGLE_SAVED", id: placeId });
-    }
-  }
+  // Note: Firebase may give back a list instead of an object when the
+  // keys are numbers (1, 2, 3). state.saved[place.id] works for both.
+  const savedPlaces = places.filter((place) => state.saved[place.id]);
 
   function isPlaceSaved(placeId) {
-    return state.savedIds.includes(placeId);
+    return Boolean(state.saved[placeId]);
+  }
+
+  function getNote(placeId) {
+    return state.saved[placeId]?.note || "";
+  }
+
+  // CREATE: save a place with an empty note.
+  async function addSavedPlace(place) {
+    if (!user) return;
+    try {
+      await set(placeRef("saved", place.id), { note: "", savedAt: Date.now() });
+    } catch (error) {
+      console.error("Could not save place", error);
+    }
+  }
+
+  // DELETE: remove a saved place (its note is removed too).
+  async function removeSavedPlace(placeId) {
+    if (!user) return;
+    try {
+      await remove(placeRef("saved", placeId));
+    } catch (error) {
+      console.error("Could not remove place", error);
+    }
+  }
+
+  // UPDATE: change only the note, keep savedAt as it is.
+  // Returns true if it worked, so NoteEditor can show "Saved".
+  async function updateNote(placeId, note) {
+    if (!user) return false;
+    try {
+      await update(placeRef("saved", placeId), { note });
+      return true;
+    } catch (error) {
+      console.error("Could not update note", error);
+      return false;
+    }
   }
 
   // ----- Visited places (for the Passport) -----
-  const visitedPlaces = places.filter((place) => state.visitedIds.includes(place.id));
-
-  function toggleVisited(placeId) {
-    dispatch({ type: "TOGGLE_VISITED", id: placeId });
-  }
+  const visitedPlaces = places.filter((place) => state.visited[place.id]);
 
   function isPlaceVisited(placeId) {
-    return state.visitedIds.includes(placeId);
+    return Boolean(state.visited[placeId]);
+  }
+
+  // CREATE (mark visited) or DELETE (unmark).
+  async function toggleVisited(placeId) {
+    if (!user) return;
+    try {
+      if (isPlaceVisited(placeId)) {
+        await remove(placeRef("visited", placeId));
+      } else {
+        await set(placeRef("visited", placeId), true);
+      }
+    } catch (error) {
+      console.error("Could not update visited", error);
+    }
   }
 
   return (
     <SavedPlacesContext.Provider
       value={{
+        isLoaded: state.isLoaded,
         savedPlaces,
         addSavedPlace,
         removeSavedPlace,
         isPlaceSaved,
+        getNote,
+        updateNote,
         visitedPlaces,
         toggleVisited,
         isPlaceVisited,

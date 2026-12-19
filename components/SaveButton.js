@@ -1,18 +1,23 @@
-
 "use client";
 
-import { useSavedPlaces } from "../context/SavedPlacesContext";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { useSavedPlaces } from "@/context/SavedPlacesContext";
 
 export default function SaveButton({ place }) {
-  const {
-    addSavedPlace,
-    removeSavedPlace,
-    isPlaceSaved,
-  } = useSavedPlaces();
+  const { user } = useAuth();
+  const router = useRouter();
+  const { addSavedPlace, removeSavedPlace, isPlaceSaved } = useSavedPlaces();
 
   const saved = isPlaceSaved(place.id);
 
   function handleSave() {
+    // Saving is stored per user, so you must log in first.
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+
     if (saved) {
       removeSavedPlace(place.id);
     } else {
@@ -36,4 +41,3 @@ export default function SaveButton({ place }) {
     </button>
   );
 }
-  

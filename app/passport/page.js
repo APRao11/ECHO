@@ -14,7 +14,12 @@ const badges = [
 ];
 
 export default function PassportPage() {
-  const { visitedPlaces, isPlaceVisited, totalPlaces } = useSavedPlaces();
+  const { visitedPlaces, isPlaceVisited, totalPlaces, isLoaded } = useSavedPlaces();
+
+  // Wait until Firebase has sent this user's stamps.
+  if (!isLoaded) {
+    return <p className="py-20 text-center text-teal">Loading your passport...</p>;
+  }
 
   const visitedCount = visitedPlaces.length;
   const percent = Math.round((visitedCount / totalPlaces) * 100);
